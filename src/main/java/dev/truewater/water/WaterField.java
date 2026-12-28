@@ -30,12 +30,12 @@ public class WaterField {
     private static final float DOWNHILL_X = 0.8f, DOWNHILL_Z = 0.6f, CURRENT = 0.05f;
 
     protected static final class Scan {
-        final int[] top = new int[256];
-        final byte[] depth = new byte[256];
-        boolean any;
-        long tick;
+        public final int[] top = new int[256];
+        public final byte[] depth = new byte[256];
+        public boolean any;
+        public long tick;
 
-        boolean same(Scan o) {
+        public boolean same(Scan o) {
             return Arrays.equals(top, o.top) && Arrays.equals(depth, o.depth);
         }
     }
