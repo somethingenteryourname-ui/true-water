@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 /** Leaves out the flat top of water that moves. Sides and bottoms stay the game's own. */
 @Mixin(FluidRenderer.class)
 public abstract class FluidRendererMixin {
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/block/FluidRenderer;isSideCovered(Lnet/minecraft/util/math/Direction;FLnet/minecraft/block/BlockState;)Z"))
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/block/FluidRenderer;shouldSkipRendering(Lnet/minecraft/util/math/Direction;FLnet/minecraft/block/BlockState;)Z"))
     private boolean truewater$noFlatTop(Direction side, float height, BlockState neighbour, Operation<Boolean> original, @Local(argsOnly = true) BlockPos pos) {
         if (side == Direction.UP && ClientWater.hides(pos.getX(), pos.getY(), pos.getZ())) return true;
         return original.call(side, height, neighbour);

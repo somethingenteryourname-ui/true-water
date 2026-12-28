@@ -44,17 +44,6 @@ jobs:
             build/libs/*.jar
             !build/libs/*-sources.jar
 
-      - name: Publish the jar to the "latest" release
-        if: matrix.kind == 'vanilla' && github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          name: True Water (latest build)
-          body: Download the .jar below and put it in your mods folder (Fabric 1.21.11 + Fabric API).
-          prerelease: false
-          make_latest: true
-          files: build/libs/true-water-*[0-9].jar
-
       - name: In-game test with screenshots (headless)
         continue-on-error: true
         run: |
@@ -74,6 +63,22 @@ jobs:
           done
           tail -1500 gametest-full.log > gametest.log
           exit $status
+
+      - name: Did the test get to the end?
+        id: finished
+        if: always()
+        run: if grep -q "WATERTEST ==== SUMMARY" gametest-full.log 2>/dev/null; then echo "ok=yes" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Publish the jar to the "latest" release
+        if: matrix.kind == 'vanilla' && github.ref == 'refs/heads/main' && steps.finished.outputs.ok == 'yes'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: True Water (latest build)
+          body: Download the .jar below and put it in your mods folder (Fabric 1.21.11 + Fabric API).
+          prerelease: false
+          make_latest: true
+          files: build/libs/true-water-*[0-9].jar
 
       - name: Publish logs, jar and screenshots to the build-log branch
         if: always()
