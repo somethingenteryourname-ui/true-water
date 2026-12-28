@@ -1,0 +1,83 @@
+plugins {
+    id 'fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    // Sodium is optional for players; it is only needed here to compile the parts that talk to it
+    modCompileOnly "maven.modrinth:sodium:${project.sodium_version}"
+    productionRuntimeMods("net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}") { transitive = false }
+    productionRuntimeMods(fabricApi.module("fabric-client-gametest-api-v1", project.fabric_api_version)) { transitive = false }
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+jar {
+    from 'LICENSE'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+    it.options.encoding = "UTF-8"
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "truewater-gametest"
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+    }
+}
+
+// The in-game test runs the finished jar in a normal game, together with whatever is in testmods/
+def gametestJar = tasks.register('gametestJar', Jar) {
+    from sourceSets.gametest.output
+    archiveClassifier = 'gametest-dev'
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+
+def remapGametestJar = tasks.register('remapGametestJar', net.fabricmc.loom.task.RemapJarTask) {
+    dependsOn gametestJar
+    inputFile = gametestJar.flatMap { it.archiveFile }
+    classpath.from sourceSets.gametest.compileClasspath
+    addNestedDependencies = false
+    archiveClassifier = 'gametest'
+    destinationDirectory = layout.buildDirectory.dir('testjars')
+}
+
+tasks.register('playTest', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    mods.from remapGametestJar
+    mods.from fileTree(dir: 'testmods', include: '*.jar')
+    runDir = layout.projectDirectory.dir('run')
+    jvmArgs.addAll('-Dfabric.client.gametest', '-Dfabric.client.gametest.disableNetworkSynchronizer=true', '-Xmx4G')
+}

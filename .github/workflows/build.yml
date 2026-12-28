@@ -1,0 +1,93 @@
+name: Build True Water
+
+on:
+  push:
+    branches-ignore: ['build-log*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [vanilla, sodium]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle 9.2.0
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.2.0"
+
+      - name: Build
+        run: |
+          set -o pipefail
+          gradle build --stacktrace 2>&1 | tee build.log
+
+      - name: Upload jar
+        if: matrix.kind == 'vanilla'
+        uses: actions/upload-artifact@v4
+        with:
+          name: True-Water-jar
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
+
+      - name: Publish the jar to the "latest" release
+        if: matrix.kind == 'vanilla' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: True Water (latest build)
+          body: Download the .jar below and put it in your mods folder (Fabric 1.21.11 + Fabric API).
+          prerelease: false
+          make_latest: true
+          files: build/libs/true-water-*[0-9].jar
+
+      - name: In-game test with screenshots (headless)
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-utils > /dev/null
+          set +e
+          if [ "${{ matrix.kind }}" = "sodium" ]; then python3 tools/fetch_test_mods.py | tee versions.txt; fi
+          mkdir -p run && echo "eula=true" > run/eula.txt
+          for attempt in 1 2; do
+            timeout 2700 gradle playTest -Ploader_version=0.20.1 --stacktrace > gametest-full.log 2>&1 &
+            job=$!
+            sleep 300
+            if ! grep -q WATERTEST gametest-full.log; then echo "the test never started"; pkill -f KnotClient; fi
+            wait $job
+            status=$?
+            if grep -q "Timeout loading world" gametest-full.log; then continue; fi
+            break
+          done
+          tail -1500 gametest-full.log > gametest.log
+          exit $status
+
+      - name: Publish logs, jar and screenshots to the build-log branch
+        if: always()
+        run: |
+          mkdir -p /tmp/logrepo && cd /tmp/logrepo
+          git init -q && git checkout -q -b "build-log-${{ matrix.kind }}"
+          git config user.name "build-bot" && git config user.email "build-bot@users.noreply.github.com"
+          cp "$GITHUB_WORKSPACE/build.log" . 2>/dev/null || echo "no log" > build.log
+          cp "$GITHUB_WORKSPACE/gametest.log" "$GITHUB_WORKSPACE/versions.txt" . 2>/dev/null || true
+          echo "${{ github.sha }} ${{ job.status }}" > status.txt
+          mkdir -p jar && cp "$GITHUB_WORKSPACE"/build/libs/*.jar jar/ 2>/dev/null || true
+          rm -f jar/*-sources.jar
+          mkdir -p shots && find "$GITHUB_WORKSPACE" -path '*screenshots*' -name '*.png' -exec cp {} shots/ \; 2>/dev/null || true
+          grep -h "WATERTEST" "$GITHUB_WORKSPACE/gametest-full.log" > test-results.txt 2>/dev/null || true
+          find "$GITHUB_WORKSPACE" -path '*crash-reports*' -name '*.txt' -exec cp {} . \; 2>/dev/null || true
+          git add -A && git commit -qm "build log for ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "build-log-${{ matrix.kind }}"

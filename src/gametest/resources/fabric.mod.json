@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "truewater-gametest",
+  "version": "1.0.0",
+  "name": "True Water test",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "dev.truewater.test.WaterTest"
+    ]
+  },
+  "depends": {
+    "truewater": "*"
+  }
+}

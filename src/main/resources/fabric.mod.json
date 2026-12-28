@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "truewater",
+  "version": "${version}",
+  "name": "True Water",
+  "description": "Oceans, lakes, rivers and ponds move like real water: rolling waves, ripples that spread and bounce off the banks, wakes, and splashes that grow with how hard you hit the water.",
+  "authors": [
+    "Vorinity_"
+  ],
+  "license": "MIT",
+  "icon": "assets/truewater/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.truewater.TrueWater"
+    ],
+    "client": [
+      "dev.truewater.client.TrueWaterClient"
+    ]
+  },
+  "mixins": [
+    "truewater.mixins.json",
+    {
+      "config": "truewater.sodium.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "breaks": {
+    "sodium": "<0.8.0"
+  }
+}

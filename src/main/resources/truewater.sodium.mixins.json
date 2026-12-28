@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.truewater.sodium.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "dev.truewater.sodium.SodiumMixinPlugin",
+  "client": [
+    "SodiumFluidMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
