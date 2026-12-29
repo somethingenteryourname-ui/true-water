@@ -184,6 +184,7 @@ public class WaterTest implements FabricClientGameTest {
             check("item stays on the wave", worst[1] < 0.75, "at most " + worst[1] + " off");
             check("boat goes up and down", worst[3] - worst[2] > 0.15, worst[2] + " to " + worst[3]);
             shot(ctx, "05_boat");
+            sp.getServer().runCommand("kill @e[type=!player]");
         });
         float[] small = new float[1], big = new float[1];
         section("splash from 3 blocks", () -> small[0] = fall(ctx, sp, x, z, 3, "06_jump"));
@@ -218,15 +219,14 @@ public class WaterTest implements FabricClientGameTest {
         });
     }
 
+    /** Drops a cow in and watches from the side. */
     private float fall(ClientGameTestContext ctx, TestSingleplayerContext sp, double x, double z, int height, String name) {
-        // the picture is taken by an onlooker's camera: third person from behind
-        ctx.runOnClient(mc -> {
-            TrueWaterClient.water().splashes.lastSplash = 0;
-            mc.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);
-        });
-        go(ctx, sp, x, 63 + height, z, 0, 25, false);
+        go(ctx, sp, x, 66, z - 9, 0, 8, true);
+        ctx.waitTicks(30);
+        ctx.runOnClient(mc -> TrueWaterClient.water().splashes.lastSplash = 0);
+        sp.getServer().runCommand("summon cow " + x + " " + (63 + height) + " " + z + " {NoAI:0b,Tags:[\"drop\"]}");
         float got = 0;
-        for (int i = 0; i < 150 && got == 0; i++) {
+        for (int i = 0; i < 150 && got < 0.2f; i++) {
             ctx.waitTicks(1);
             got = ctx.computeOnClient(mc -> TrueWaterClient.water().splashes.lastSplash);
         }
@@ -235,11 +235,10 @@ public class WaterTest implements FabricClientGameTest {
         shot(ctx, name + "_a");
         ctx.waitTicks(8);
         shot(ctx, name + "_b");
-        go(ctx, sp, x, 72, z - 9, 0, 38, true);
-        ctx.waitTicks(8);
-        ctx.runOnClient(mc -> mc.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON));
-        ctx.waitTicks(4);
+        go(ctx, sp, x, 73, z - 9, 0, 40, true);
+        ctx.waitTicks(14);
         shot(ctx, name + "_rings");
+        sp.getServer().runCommand("kill @e[tag=drop]");
         return got;
     }
 
@@ -258,7 +257,7 @@ public class WaterTest implements FabricClientGameTest {
         go(ctx, sp, at[0], at[1] + 1.5, at[2], 90, 15, true);
         ctx.waitTicks(20);
         shot(ctx, name + "_2");
-        go(ctx, sp, at[0], at[1] + 5, at[2], 180, 25, true);
+        go(ctx, sp, at[0], at[1] + 5, at[2], 225, 25, true);
         ctx.waitTicks(20);
         shot(ctx, name + "_3");
     }

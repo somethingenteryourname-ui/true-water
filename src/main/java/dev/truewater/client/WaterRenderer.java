@@ -208,7 +208,7 @@ public final class WaterRenderer {
             NY[i] = 1 / len;
             NZ[i] = -slopeZ / len;
             float rough = Math.max(0, moment.sea * energy - 1.15f) * 0.75f;
-            float shore = Math.max(0, 1 - bank / 2.2f) * (0.18f + 0.75f * POINT.shore);
+            float shore = Math.max(0, 1 - bank / 2.2f) * (0.42f + 0.55f * POINT.shore);
             FOAM[i] = Math.min(1, (shore + smooth(POINT.crest, 0.45f, 1f) * rough) * edge + RIPPLE[3]);
             SURGE[i] = POINT.shore;
             DEEP[i] = Math.min(1, depth / 12f);
@@ -343,7 +343,7 @@ public final class WaterRenderer {
             if (s.lifeStart[i] > 0) {
                 float age = 1 - (s.life[i] - tick) / s.lifeStart[i];
                 big *= 0.6f + age;
-                color = (int) (90 * Math.max(0, 1 - age)) << 24 | 0xF2F8FF;
+                color = (int) (110 * Math.max(0, 1 - age)) << 24 | 0xF2F8FF;
                 along.set(up).mul(big);
                 side.set(right).mul(big);
                 quad(b, x, y, z, along, side, color, light, 1);
@@ -360,7 +360,7 @@ public final class WaterRenderer {
                     along.mul(big * (1 + Math.min(2.5f, speed * 4)) / speed);
                     side.normalize(big);
                 }
-                quad(b, x, y, z, along, side, 0xE6DDEEFF, light, 0);
+                quad(b, x, y, z, along, side, 0xD8E4F2FF, light, 0);
             }
         }
     }

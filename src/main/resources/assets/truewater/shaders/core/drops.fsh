@@ -18,10 +18,10 @@ void main() {
     if (mist == 1) {
         color.a *= (1.0 - r) * (1.0 - r);
     } else {
-        // a round drop: see-through in the middle, bright at the rim and at one spot
+        // a soft round drop with one bright spot
         float spot = smoothstep(0.45, 0.0, length(place - vec2(-0.3, 0.35)));
-        color.rgb = mix(color.rgb * mix(vec3(0.72, 0.86, 1.0), vec3(1.0), r * r), vec3(max(max(color.r, color.g), color.b)) * 1.1, spot);
-        color.a *= mix(0.55, 1.0, max(r * r, spot)) * smoothstep(1.0, 0.85, r);
+        color.rgb = mix(color.rgb * mix(vec3(0.86, 0.94, 1.0), vec3(1.0), r * r), vec3(max(max(color.r, color.g), color.b)) * 1.1, spot);
+        color.a *= mix(0.80, 1.0, spot) * smoothstep(1.0, 0.55, r);
     }
     fragColor = apply_fog(color, sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, FogColor);
 }

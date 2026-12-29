@@ -146,12 +146,12 @@ public final class Splashes {
         water.ripples.addFoam(sx, sz, wide * 1.7f, Math.min(1f, strength * 1.2f));
 
         // the crown: drops thrown up and out in a ring
-        int n = Math.min(1100, (int) (6 + 190 * Math.pow(strength, 1.35)));
+        int n = Math.min(1800, (int) (8 + 380 * Math.pow(strength, 1.35)));
         for (int i = 0; i < n; i++) {
             double a = random.nextDouble() * Math.PI * 2;
-            float cos = (float) Math.cos(a), sin = (float) Math.sin(a), out = (0.05f + 0.13f * random.nextFloat()) * s;
+            float cos = (float) Math.cos(a), sin = (float) Math.sin(a), out = (0.03f + 0.15f * random.nextFloat() * (0.6f + 0.4f * (float) Math.sin(a * 5 + sx))) * s;
             float up = (0.12f + 0.42f * (float) Math.sqrt(random.nextFloat())) * s;
-            drop(sx + cos * wide * 0.6, sy + 0.05, sz + sin * wide * 0.6, cos * out, up, sin * out, (0.025f + 0.055f * random.nextFloat()) * (0.8f + s * 0.4f));
+            drop(sx + cos * wide * 0.6, sy + 0.05, sz + sin * wide * 0.6, cos * out, up, sin * out, (0.018f + 0.034f * random.nextFloat() * random.nextFloat()) * (0.8f + s * 0.4f));
         }
         if (strength > 0.35f) {
             for (int i = 0; i < Math.min(60, strength * 16); i++) {
@@ -176,11 +176,11 @@ public final class Splashes {
         float s = (float) Math.pow(j.size, 0.6);
         water.ripples.push(j.x, j.z, 0.35f + j.size * 0.45f, -Math.min(1.1f, j.size * 0.5f));
         water.ripples.addFoam(j.x, j.z, 0.6f + j.size, 0.6f);
-        for (int i = 0; i < Math.min(500, 90 * Math.pow(j.size, 1.2)); i++) {
+        for (int i = 0; i < Math.min(900, 190 * Math.pow(j.size, 1.2)); i++) {
             double a = random.nextDouble() * Math.PI * 2;
             float r = random.nextFloat(), out = 0.035f * r * s;
             drop(j.x + Math.cos(a) * 0.2 * s * r, j.y + 0.1, j.z + Math.sin(a) * 0.2 * s * r, (float) Math.cos(a) * out,
-                    (0.15f + 0.6f * random.nextFloat()) * s, (float) Math.sin(a) * out, (0.035f + 0.06f * random.nextFloat()) * (0.8f + s * 0.4f));
+                    (0.15f + 0.6f * random.nextFloat()) * s, (float) Math.sin(a) * out, (0.02f + 0.045f * random.nextFloat() * random.nextFloat()) * (0.8f + s * 0.4f));
         }
     }
 
@@ -246,7 +246,7 @@ public final class Splashes {
             double wx = baseX + (double) x[i], wz = baseZ + (double) z[i];
             if (vy[i] < 0 && water.surface(wx, y[i], wz, surface)) {
                 if (y[i] < surface.y) {
-                    if (size[i] > 0.04f || (i & 3) == 0) water.ripples.push(wx, wz, 0.5f, Math.min(0.03f, size[i] * -vy[i] * 0.6f));
+                    if (size[i] > 0.045f || (i & 7) == 0) water.ripples.push(wx, wz, 0.5f, Math.min(0.03f, size[i] * -vy[i] * 0.6f));
                     remove(i);
                 }
             } else if (y[i] < water.world.getBottomY()) {

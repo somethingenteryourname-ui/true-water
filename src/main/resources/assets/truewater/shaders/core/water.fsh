@@ -64,6 +64,8 @@ void main() {
     float foam = clamp(foamDepth.x, 0.0, 1.0);
     float bubbles = mix(noise(placeA * 3.1 + vec2(t * 0.12, 0.0)).z * 0.6 + noise(placeA * 8.3 - vec2(0.0, t * 0.2)).z * 0.4,
                         noise(placeB * 3.1 + vec2(t * 0.12, 0.0)).z * 0.6 + noise(placeB * 8.3 - vec2(0.0, t * 0.2)).z * 0.4, turn);
+    // foam breaks up into streaks and patches
+    foam *= foamDepth.y < -0.5 ? 1.0 : mix(0.55, 1.25, smoothstep(0.25, 0.7, noise(worldPos * vec2(0.9, 0.55) + t * 0.15).z));
     float white = smoothstep(1.0 - foam, 1.25 - foam * 0.75, bubbles) * smoothstep(0.0, 0.08, foam);
     vec3 foamColor = light * vec3(0.93, 0.97, 1.0);
 
@@ -106,10 +108,13 @@ void main() {
     float farAway = smoothstep(FADE.x, FADE.y, max(abs(toWater.x), abs(toWater.z)));
 
     float crest = tint.a;
-    vec3 body = tint.rgb * light * mix(0.95, 0.52, depth);
+    vec3 body = tint.rgb * light * mix(1.0, 0.74, depth);
+    // the side of a wave that faces the light is brighter, which shows its shape from above too
+    vec2 sunSide = normalize(SUN_DIRECTION.xz + vec2(0.35, 0.5));
+    body *= 1.0 + clamp(dot(n.xz, sunSide) * 1.5, -0.38, 0.5);
     body *= mix(vec3(1.0), still.rgb * 1.35, 0.30);
     // light shining through the thin top of a wave
-    body += tint.rgb * vec3(0.55, 1.0, 0.85) * light * smoothstep(0.40, 1.0, crest) * 0.38;
+    body += tint.rgb * vec3(0.55, 1.0, 0.85) * light * smoothstep(0.42, 1.15, crest) * 0.34 * (1.0 - 0.75 * facing);
     float bodyAlpha = below ? 0.42 : mix(0.50, 0.88, smoothstep(0.0, 0.8, depth));
 
     vec3 color = mix(body, reflection, mirror);
@@ -117,7 +122,7 @@ void main() {
 
     if (!below) {
         float shine = max(dot(bounce, SUN_DIRECTION), 0.0);
-        vec3 sun = SUN_COLOR.rgb * SUN_COLOR.a * skyLight * (pow(shine, 420.0) * 1.6 + pow(shine, 48.0) * 0.16);
+        vec3 sun = SUN_COLOR.rgb * SUN_COLOR.a * skyLight * (pow(shine, 600.0) * 1.3 + pow(shine, 48.0) * 0.14);
         color += sun;
         alpha = max(alpha, min(1.0, max(sun.r, sun.g)));
     }

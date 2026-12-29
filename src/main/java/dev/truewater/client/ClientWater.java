@@ -174,7 +174,7 @@ public final class ClientWater extends WaterField {
         Scan now = scan(c), old = scans.put(key(cx, cz), now);
         if (old == null || !old.same(now)) {
             for (int i = 0; i < 9; i++) dirty.add(key(cx + i % 3 - 1, cz + i / 3 - 1));
-        } else if (now.any && chunks.containsKey(key(cx, cz)) && ticks % 3 == 0) {
+        } else if (now.any && chunks.containsKey(key(cx, cz))) {
             paint(chunks.get(key(cx, cz)));
         }
         return true;
