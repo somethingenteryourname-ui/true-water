@@ -1,0 +1,59 @@
+[00:27:19] [Test thread/INFO]: [STDOUT]: WATERTEST ---- ocean
+[00:28:02] [Test thread/INFO]: [STDOUT]: WATERTEST CHECK PASS ocean has moving water :: 121 chunks, 18688 faces, 8578 us, fps 11, at 256, 70, -224
+[00:28:02] [Test thread/INFO]: [STDOUT]: WATERTEST CHECK PASS open water found :: 
+[00:28:11] [Test thread/INFO]: [STDOUT]: WATERTEST screenshot 01_ocean_calm 121 chunks, 19200 faces, 7279 us, fps 11, at 256, 66, -224
+[00:28:13] [Test thread/INFO]: [STDOUT]: WATERTEST screenshot 02_ocean_calm_later 121 chunks, 19200 faces, 7078 us, fps 12, at 256, 66, -224
+[00:28:40] [Test thread/INFO]: [STDOUT]: WATERTEST screenshot 03_ocean_from_above 121 chunks, 17408 faces, 9704 us, fps 12, at 256, 100, -224
+[00:28:45] [Test thread/INFO]: [STDOUT]: WATERTEST screenshot 04_sunset 121 chunks, 13568 faces, 15840 us, fps 14, at 256, 66, -224
+[00:28:45] [Test thread/INFO]: [STDOUT]: WATERTEST ---- floating
+[00:28:53] [Test thread/INFO]: [STDOUT]: WATERTEST boat -0.3510932922363281 item -0.20243453979492188
+[00:29:05] [Test thread/INFO]: [STDOUT]: WATERTEST CHECK PASS boat stays on the wave :: at most 0.6068992614746094 off
+[00:29:05] [Test thread/INFO]: [STDOUT]: WATERTEST CHECK PASS item stays on the wave :: at most 0.2858171008483623 off
+[00:29:05] [Test thread/INFO]: [STDOUT]: WATERTEST CHECK PASS boat goes up and down :: 62.22705078125 to 63.026123046875
+[00:29:06] [Test thread/INFO]: [STDOUT]: WATERTEST screenshot 05_boat 121 chunks, 17920 faces, 7071 us, fps 10, at 256, 70, -224
+[00:29:06] [Test thread/INFO]: [STDOUT]: WATERTEST ---- splash from 3 blocks
+[00:29:10] [Test thread/INFO]: [STDOUT]: WATERTEST splash 0.65667707
+[00:29:10] [Test thread/INFO]: [STDOUT]: WATERTEST screenshot 06_jump_a 132 chunks, 20224 faces, 18760 us, fps 12, at 256, 66, -233
+[00:29:11] [Test thread/INFO]: [STDOUT]: WATERTEST screenshot 06_jump_b 132 chunks, 20224 faces, 20068 us, fps 11, at 256, 66, -233
+[00:29:13] [Test thread/INFO]: [STDOUT]: WATERTEST screenshot 06_jump_rings 132 chunks, 20224 faces, 25720 us, fps 9, at 256, 73, -233
+[00:29:13] [Test thread/INFO]: [STDOUT]: WATERTEST ---- splash from 45 blocks
+[00:29:19] [Test thread/INFO]: [STDOUT]: WATERTEST splash 2.037979
+[00:29:19] [Test thread/INFO]: [STDOUT]: WATERTEST screenshot 07_fall_a 132 chunks, 20224 faces, 18776 us, fps 12, at 256, 66, -233
+[00:29:20] [Test thread/INFO]: [STDOUT]: WATERTEST screenshot 07_fall_b 132 chunks, 20224 faces, 18800 us, fps 10, at 256, 66, -233
+[00:29:22] [Test thread/INFO]: [STDOUT]: WATERTEST screenshot 07_fall_rings 132 chunks, 20224 faces, 25656 us, fps 9, at 256, 73, -233
+[00:29:22] [Test thread/INFO]: [STDOUT]: WATERTEST CHECK PASS a higher fall makes a bigger splash :: 0.65667707 and 2.037979
+[00:29:22] [Test thread/INFO]: [STDOUT]: WATERTEST ---- under water
+[00:29:24] [Test thread/INFO]: [STDOUT]: WATERTEST screenshot 08_under_water 132 chunks, 19456 faces, 6652 us, fps 25, at 256, 58, -224
+[00:29:24] [Test thread/INFO]: [STDOUT]: WATERTEST ---- storm
+[00:30:04] [Test thread/INFO]: [STDOUT]: WATERTEST screenshot 09_storm 132 chunks, 16384 faces, 28321 us, fps 11, at 256, 68, -224
+[00:30:07] [Test thread/INFO]: [STDOUT]: WATERTEST screenshot 10_storm_later 132 chunks, 16384 faces, 28773 us, fps 11, at 256, 68, -224
+[00:30:23] [Test thread/INFO]: [STDOUT]: WATERTEST ---- off and on
+[00:30:31] [Test thread/INFO]: [STDOUT]: WATERTEST screenshot 11_vanilla_for_comparison 0 chunks, 16384 faces, 16321 us, fps 13, at 256, 74, -224
+[00:30:31] [Test thread/INFO]: [STDOUT]: WATERTEST CHECK PASS off gives the water back :: 0 chunks, 16384 faces, 16321 us, fps 13, at 256, 74, -224
+[00:30:50] [Test thread/INFO]: [STDOUT]: WATERTEST CHECK PASS on again :: 121 chunks, 16640 faces, 12306 us, fps 13, at 256, 74, -224
+[00:30:50] [Test thread/INFO]: [STDOUT]: WATERTEST ---- coast
+[00:32:29] [Test thread/INFO]: [STDOUT]: WATERTEST CHECK PASS coast has moving water :: 86 chunks, 13856 faces, 8577 us, fps 10, at 96, 90, -32
+[00:34:02] [Test thread/INFO]: [STDOUT]: WATERTEST screenshot coast_1 86 chunks, 13596 faces, 16648 us, fps 10, at 105, 72, -30
+[00:34:03] [Test thread/INFO]: [STDOUT]: WATERTEST screenshot coast_2 86 chunks, 3842 faces, 10242 us, fps 14, at 105, 64, -30
+[00:34:04] [Test thread/INFO]: [STDOUT]: WATERTEST screenshot coast_3 86 chunks, 9929 faces, 9061 us, fps 22, at 105, 68, -30
+[00:34:04] [Test thread/INFO]: [STDOUT]: WATERTEST ---- river
+[00:35:28] [Test thread/INFO]: [STDOUT]: WATERTEST CHECK PASS river has moving water :: 65 chunks, 4966 faces, 3451 us, fps 12, at 0, 90, 32
+[00:36:26] [Test thread/INFO]: [STDOUT]: WATERTEST screenshot river_1 63 chunks, 3406 faces, 1591 us, fps 17, at -4, 72, 46
+[00:36:27] [Test thread/INFO]: [STDOUT]: WATERTEST screenshot river_2 63 chunks, 7733 faces, 15242 us, fps 16, at -4, 64, 46
+[00:36:29] [Test thread/INFO]: [STDOUT]: WATERTEST screenshot river_3 63 chunks, 8521 faces, 12924 us, fps 11, at -4, 68, 46
+[00:36:29] [Test thread/INFO]: [STDOUT]: WATERTEST ---- small water
+[00:37:44] [Test thread/INFO]: [STDOUT]: WATERTEST CHECK PASS a 2x2 spring stays vanilla, a pond moves :: false true
+[00:37:45] [Test thread/INFO]: [STDOUT]: WATERTEST screenshot pond_ripples_1 76 chunks, 4788 faces, 7454 us, fps 10, at 0, 205, -4
+[00:37:47] [Test thread/INFO]: [STDOUT]: WATERTEST screenshot pond_ripples_2_bounced 76 chunks, 4978 faces, 7521 us, fps 10, at 0, 205, -4
+[00:37:47] [Test thread/INFO]: [STDOUT]: WATERTEST ==== SUMMARY vanilla
+[00:37:47] [Test thread/INFO]: [STDOUT]: WATERTEST CHECK PASS ocean has moving water :: 121 chunks, 18688 faces, 8578 us, fps 11, at 256, 70, -224
+[00:37:47] [Test thread/INFO]: [STDOUT]: WATERTEST CHECK PASS open water found :: 
+[00:37:47] [Test thread/INFO]: [STDOUT]: WATERTEST CHECK PASS boat stays on the wave :: at most 0.6068992614746094 off
+[00:37:47] [Test thread/INFO]: [STDOUT]: WATERTEST CHECK PASS item stays on the wave :: at most 0.2858171008483623 off
+[00:37:47] [Test thread/INFO]: [STDOUT]: WATERTEST CHECK PASS boat goes up and down :: 62.22705078125 to 63.026123046875
+[00:37:47] [Test thread/INFO]: [STDOUT]: WATERTEST CHECK PASS a higher fall makes a bigger splash :: 0.65667707 and 2.037979
+[00:37:47] [Test thread/INFO]: [STDOUT]: WATERTEST CHECK PASS off gives the water back :: 0 chunks, 16384 faces, 16321 us, fps 13, at 256, 74, -224
+[00:37:47] [Test thread/INFO]: [STDOUT]: WATERTEST CHECK PASS on again :: 121 chunks, 16640 faces, 12306 us, fps 13, at 256, 74, -224
+[00:37:47] [Test thread/INFO]: [STDOUT]: WATERTEST CHECK PASS coast has moving water :: 86 chunks, 13856 faces, 8577 us, fps 10, at 96, 90, -32
+[00:37:47] [Test thread/INFO]: [STDOUT]: WATERTEST CHECK PASS river has moving water :: 65 chunks, 4966 faces, 3451 us, fps 12, at 0, 90, 32
+[00:37:47] [Test thread/INFO]: [STDOUT]: WATERTEST CHECK PASS a 2x2 spring stays vanilla, a pond moves :: false true
