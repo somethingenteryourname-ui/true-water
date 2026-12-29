@@ -44,6 +44,14 @@ jobs:
             build/libs/*.jar
             !build/libs/*-sources.jar
 
+      - name: Does a dedicated server start with it?
+        if: matrix.kind == 'vanilla'
+        run: |
+          mkdir -p run && echo "eula=true" > run/eula.txt && printf 'online-mode=false\nlevel-type=minecraft\\:flat\n' > run/server.properties
+          (sleep 100; echo stop; sleep 20) | timeout 400 gradle runServer --args=nogui > server.log 2>&1 || true
+          rm -rf run/world run/server.properties
+          grep -q 'Done (' server.log
+
       - name: In-game test with screenshots (headless)
         continue-on-error: true
         run: |
@@ -87,7 +95,7 @@ jobs:
           git init -q && git checkout -q -b "build-log-${{ matrix.kind }}"
           git config user.name "build-bot" && git config user.email "build-bot@users.noreply.github.com"
           cp "$GITHUB_WORKSPACE/build.log" . 2>/dev/null || echo "no log" > build.log
-          cp "$GITHUB_WORKSPACE/gametest.log" "$GITHUB_WORKSPACE/versions.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/gametest.log" "$GITHUB_WORKSPACE/versions.txt" "$GITHUB_WORKSPACE/server.log" . 2>/dev/null || true
           echo "${{ github.sha }} ${{ job.status }}" > status.txt
           mkdir -p jar && cp "$GITHUB_WORKSPACE"/build/libs/*.jar jar/ 2>/dev/null || true
           rm -f jar/*-sources.jar

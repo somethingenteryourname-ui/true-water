@@ -244,7 +244,8 @@ public final class Splashes {
             vy[i] = (vy[i] - FALL) * 0.985f;
             vz[i] *= 0.985f;
             double wx = baseX + (double) x[i], wz = baseZ + (double) z[i];
-            if (vy[i] < 0 && water.surface(wx, y[i], wz, surface)) {
+            boolean overWater = water.surface(wx, y[i], wz, surface);
+            if (overWater && vy[i] < 0) {
                 if (y[i] < surface.y) {
                     if (size[i] > 0.045f || (i & 7) == 0) water.ripples.push(wx, wz, 0.5f, Math.min(0.03f, size[i] * -vy[i] * 0.6f));
                     remove(i);
@@ -254,7 +255,7 @@ public final class Splashes {
             } else {
                 pos.set(MathHelper.floor(wx), MathHelper.floor(y[i]), MathHelper.floor(wz));
                 var state = water.world.getBlockState(pos);
-                if (!state.isAir() && (!state.getFluidState().isEmpty() || !state.getCollisionShape(water.world, pos).isEmpty())) remove(i);
+                if (!state.isAir() && (!overWater && !state.getFluidState().isEmpty() || !state.getCollisionShape(water.world, pos).isEmpty())) remove(i);
             }
         }
     }

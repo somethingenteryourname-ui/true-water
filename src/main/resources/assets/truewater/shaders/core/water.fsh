@@ -66,7 +66,7 @@ void main() {
                         noise(placeB * 3.1 + vec2(t * 0.12, 0.0)).z * 0.6 + noise(placeB * 8.3 - vec2(0.0, t * 0.2)).z * 0.4, turn);
     // foam breaks up into streaks and patches
     foam *= foamDepth.y < -0.5 ? 1.0 : mix(0.55, 1.25, smoothstep(0.25, 0.7, noise(worldPos * vec2(0.9, 0.55) + t * 0.15).z));
-    float white = smoothstep(1.0 - foam, 1.25 - foam * 0.75, bubbles) * smoothstep(0.0, 0.08, foam);
+    float white = smoothstep(0.86 - foam * 0.72, 1.02 - foam * 0.62, bubbles) * smoothstep(0.0, 0.08, foam);
     vec3 foamColor = light * vec3(0.93, 0.97, 1.0);
 
     if (foamDepth.y < -0.5) {
