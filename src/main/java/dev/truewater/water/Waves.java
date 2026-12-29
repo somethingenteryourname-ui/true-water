@@ -12,6 +12,8 @@ public final class Waves {
     private static final float[] HEIGHT = {0.20f, 0.13f, 0.09f, 0.05f, 0.028f, 0.015f};
     private static final float[] ANGLE = {20, 50, -10, 75, -40, 110};
     private static final float[] DX = new float[N], DZ = new float[N], K = new float[N], OMEGA = new float[N];
+    /** The same directions, scaled so that a place gives a position in the sine table straight away. */
+    private static final double[] TABLE_X = new double[N], TABLE_Z = new double[N];
     /** How far the water also moves sideways, which makes crests sharp and troughs wide. */
     private static final float SHARP = 0.8f;
 
@@ -29,6 +31,8 @@ public final class Waves {
             DZ[i] = (float) Math.sin(a);
             K[i] = (float) (Math.PI * 2 / LENGTH[i]);
             OMEGA[i] = (float) Math.sqrt(GRAVITY * K[i]);
+            TABLE_X[i] = K[i] * DX[i] * TO_INDEX;
+            TABLE_Z[i] = K[i] * DZ[i] * TO_INDEX;
         }
     }
 
@@ -51,7 +55,7 @@ public final class Waves {
         public float sea;
 
         public Moment set(double seconds, float rain, float thunder, float size) {
-            for (int i = 0; i < N; i++) turned[i] = seconds * OMEGA[i] % (Math.PI * 2);
+            for (int i = 0; i < N; i++) turned[i] = seconds * OMEGA[i] % (Math.PI * 2) * TO_INDEX;
             shore = seconds * SHORE_OMEGA % (Math.PI * 2);
             sea = (1f + 0.8f * rain + 1.2f * thunder) * size;
             return this;
@@ -86,11 +90,12 @@ public final class Waves {
         float power = energy * m.sea;
         for (int i = 0; i < N; i++) {
             // a long wave needs room and depth to exist, so small ponds only get small ripples
-            float room = smooth(0, LENGTH[i] * 0.35f, bank);
-            float a = HEIGHT[i] * power * room * Math.min(1f, depth / (LENGTH[i] * 0.1f));
+            float a = HEIGHT[i] * power;
+            if (bank < LENGTH[i] * 0.35f) a *= smooth(0, LENGTH[i] * 0.35f, bank);
+            if (depth < LENGTH[i] * 0.1f) a *= depth / (LENGTH[i] * 0.1f);
             if (a < 1e-4f) continue;
-            double phase = K[i] * (DX[i] * x + DZ[i] * z) - m.turned[i];
-            float s = sin(phase), c = cos(phase);
+            int phase = (int) (long) (TABLE_X[i] * x + TABLE_Z[i] * z - m.turned[i]);
+            float s = SIN[phase & 65535], c = SIN[phase + 16384 & 65535];
             up += a * c;
             most += a;
             float side = -a * s * SHARP;
@@ -106,17 +111,6 @@ public final class Waves {
         }
         o.crest = most < 0.05f ? 0 : Math.max(0f, up / most) * Math.min(1f, most);
 
-        float calm = Math.max(0f, energy - 0.3f) * 1.4f * (1 - river) * Math.min(1.4f, m.sea);
-        float zone = smooth(0f, 1.5f, bank) * (1 - smooth(5f, 9f, bank));
-        double phase = SHORE_K * bank + m.shore;
-        float s = sin(phase), c = cos(phase);
-        o.shore = Math.max(0f, c) * Math.min(1f, calm) * (1 - smooth(4f, 8f, bank));
-        float a = 0.11f * calm * zone;
-        up += a * c;
-        vy -= a * SHORE_OMEGA * s;
-        sx -= a * SHORE_K * s * shoreX;
-        sz -= a * SHORE_K * s * shoreZ;
-
         o.up = up;
         o.east = east;
         o.south = south;
@@ -125,5 +119,18 @@ public final class Waves {
         o.speedUp = vy;
         o.speedEast = vx;
         o.speedSouth = vz;
+        o.shore = 0;
+        if (bank >= 9f) return;
+
+        float calm = Math.max(0f, energy - 0.3f) * 1.4f * (1 - river) * Math.min(1.4f, m.sea);
+        float zone = smooth(0f, 1.5f, bank) * (1 - smooth(5f, 9f, bank));
+        double phase = SHORE_K * bank + m.shore;
+        float s = sin(phase), c = cos(phase);
+        o.shore = Math.max(0f, c) * Math.min(1f, calm) * (1 - smooth(4f, 8f, bank));
+        float a = 0.11f * calm * zone;
+        o.up += a * c;
+        o.speedUp -= a * SHORE_OMEGA * s;
+        o.slopeX -= a * SHORE_K * s * shoreX;
+        o.slopeZ -= a * SHORE_K * s * shoreZ;
     }
 }
